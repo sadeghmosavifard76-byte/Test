@@ -137,8 +137,10 @@ class CharmYarViewModel(
                 Log.e(TAG, "Chat streaming failed", e)
                 removeMessage(assistantId)
                 lastFailedUserPrompt = trimmed
-                _chatError.value = e.localizedMessage
-                    ?: "خطا در ارتباط با مشاور هوشمند چرم‌یار. لطفاً مجدداً تلاش کنید."
+                _chatError.value = formatAiErrorMessage(
+                    e = e,
+                    fallback = "خطا در ارتباط با مشاور هوشمند چرم‌یار. لطفاً مجدداً تلاش کنید."
+                )
             } finally {
                 _isSending.value = false
             }
@@ -186,7 +188,7 @@ class CharmYarViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "Verdict generation from chat failed", e)
                 _verdictState.value = VerdictUiState.Error(
-                    e.localizedMessage ?: "خطا در ساخت جمع‌بندی نهایی خرید."
+                    formatAiErrorMessage(e, "خطا در ساخت جمع‌بندی نهایی خرید.")
                 )
             }
         }
@@ -212,10 +214,18 @@ class CharmYarViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "Verdict generation from wizard failed", e)
                 _verdictState.value = VerdictUiState.Error(
-                    e.localizedMessage ?: "خطا در ساخت جمع‌بندی نهایی خرید."
+                    formatAiErrorMessage(e, "خطا در ساخت جمع‌بندی نهایی خرید.")
                 )
             }
         }
+    }
+
+    private fun formatAiErrorMessage(e: Exception, fallback: String): String {
+        val raw = e.localizedMessage.orEmpty()
+        if (raw.contains("Default FirebaseApp is not initialized", ignoreCase = true)) {
+            return "فایل تنظیمات Firebase (google-services.json) هنگام ساخت این APK در پروژه نبوده است. لطفاً در تنظیمات گیت‌هاب، سکرت GOOGLE_SERVICES_JSON را اضافه کرده و دوباره APK بسازید یا APK را مستقیم از AI Studio دریافت کنید.\n\n($raw)"
+        }
+        return raw.ifBlank { fallback }
     }
 
     fun openWizardForm() {

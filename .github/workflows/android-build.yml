@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-android:
-    name: Build Android Debug APK
+    name: Build Android Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -42,7 +42,29 @@ jobs:
             "platforms;android-36.1" \
             "build-tools;36.0.0"
 
-      - name: Ensure debug keystore exists for CI signing
+      - name: Restore app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+              printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            elif [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+              printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            fi
+          fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::Missing app/google-services.json! Firebase AI Logic requires google-services.json to initialize FirebaseApp."
+            echo "Add your app/google-services.json content as a GitHub Actions secret named GOOGLE_SERVICES_JSON (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+      - name: Prepare signing keystores for CI
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
@@ -55,33 +77,42 @@ jobs:
             fi
           fi
 
-      - name: Restore google-services.json from secret if needed
-        env:
-          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-        run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ] && [ ! -f app/google-services.json ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          RELEASE_KS="${GITHUB_WORKSPACE}/my-upload-key.jks"
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RELEASE_KS"
+            STORE_PW="$SECRET_STORE_PASSWORD"
+            KEY_PW="$SECRET_KEY_PASSWORD"
+          else
+            STORE_PW="${SECRET_STORE_PASSWORD:-charmyar_ci_store_pass}"
+            KEY_PW="${SECRET_KEY_PASSWORD:-$STORE_PW}"
+            keytool -genkeypair -v -keystore "$RELEASE_KS" \
+              -storepass "$STORE_PW" -alias upload -keypass "$KEY_PW" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=CharmYar,O=CharmYar,C=IR"
           fi
+          echo "KEYSTORE_PATH=$RELEASE_KS" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PW" >> "$GITHUB_ENV"
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
 
-      - name: Build Debug APK
+      - name: Build Release APK (uses reCAPTCHA App Check for real devices)
         run: |
-          gradle :app:assembleDebug \
+          gradle :app:assembleRelease \
             --no-daemon \
             --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
 
       - name: Verify APK output
-        run: ls -lh app/build/outputs/apk/debug/*.apk
+        run: ls -lh app/build/outputs/apk/release/*.apk
 
-      - name: Upload Debug APK artifact
+      - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: charmyar-android-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: charmyar-android-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
