@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>چرم‌یار | مشاور هوشمند خرید چرم طبیعی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf5ee;
+      --surface: #fffbf6;
+      --surface-alt: #f1e5d8;
+      --primary: #7b3f1d;
+      --primary-dark: #5c2d13;
+      --primary-soft: #f6dfca;
+      --gold: #a66f28;
+      --gold-soft: #fae6c5;
+      --ink: #211711;
+      --ink-muted: #5c493c;
+      --border: #dcc9b8;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(43, 26, 18, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #f6e7d8 0%, var(--bg) 52%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.8;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 251, 246, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2b1a12, #7b3f1d);
+      color: #fae6c5;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(43, 26, 18, 0.22);
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; color: var(--primary-dark); }
+    .brand p { font-size: 12px; color: var(--ink-muted); }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fffbf6;
+      border-color: var(--primary);
+    }
+    .tab-btn:hover:not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    main {
+      max-width: 1040px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      background: linear-gradient(125deg, #2b1a12 0%, #5e2f16 60%, #8a4b23 100%);
+      color: #fff8f0;
+      border-radius: 24px;
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .hero h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: #f0dfd0; max-width: 640px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: #e9c07b; color: #2b1808; }
+    .btn-primary { background: var(--primary); color: #fffbf6; }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-ghost-light {
+      background: rgba(255, 248, 240, 0.14);
+      color: #fff8f0;
+      border: 1px solid rgba(250, 230, 197, 0.45);
+    }
+
+    /* Chat layout */
+    .chat-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      white-space: pre-line;
+      font-size: 14.5px;
+    }
+    .bubble.bot {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 6px;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fffbf6;
+      border-bottom-left-radius: 6px;
+    }
+    .bubble-author {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .quick-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fdf8f2;
+    }
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .chip {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .composer input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 14.5px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--primary); }
+
+    /* Guide grid */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(43, 26, 18, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h3 { font-size: 16px; color: var(--primary); font-weight: 700; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      color: #462a03;
+      white-space: nowrap;
+    }
+    .card p { font-size: 13.5px; color: var(--ink-muted); }
+    .card .meta {
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* Wizard & Verdict */
+    .wizard-box, .verdict-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .option-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option-pill {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .option-pill.selected {
+      background: var(--primary);
+      color: #fffbf6;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      resize: vertical;
+    }
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .verdict-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .verdict-item h4 { font-size: 14.5px; color: var(--primary); margin-bottom: 6px; }
+    .verdict-item p, .verdict-item li { font-size: 13.5px; color: var(--ink-muted); }
+    .checklist {
+      background: #fcf1df;
+      border: 1px solid #e2bc7d;
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+    .checklist ul { padding-right: 18px; margin-top: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 17, 14, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 22px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+    }
+    @media print {
+      header, .hero-actions, .wizard-box, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">چ</div>
+        <div>
+          <h1>چرم‌یار</h1>
+          <p>مشاور هوشمند خرید کفش و کیف چرم طبیعی</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('chat', this)">مشاوره هوشمند</button>
+        <button class="tab-btn" onclick="switchTab('guide', this)">پاسخ‌های آماده و دانشنامه</button>
+        <button class="tab-btn" onclick="switchTab('verdict', this)">جمع‌بندی نهایی خرید</button>
+        <button class="tab-btn" onclick="openApiModal()">تنظیمات AI</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- CHAT VIEW -->
+    <section id="view-chat" class="view active">
+      <div class="hero">
+        <div>
+          <h2>مشاور اختصاصی چرم طبیعی شما</h2>
+          <p>هر سوالی درباره کفش چرم، کیف چرم، نوع جنس چرم، زیره کفش، ست کردن با لباس، تشخیص اصالت یا نگهداری دارید بپرسید و در نهایت نسخه جمع‌بندی خرید شخصی خود را بگیرید.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-gold" onclick="switchTabById('verdict')">دریافت جمع‌بندی نهایی خرید</button>
+          <button class="btn btn-ghost-light" onclick="resetChat()">شروع گفتگوی جدید</button>
+        </div>
+      </div>
+
+      <div class="chat-shell">
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="quick-bar">
+          <div id="quick-chips" class="chip-row"></div>
+        </div>
+        <form class="composer" onsubmit="handleChatSubmit(event)">
+          <input id="chat-input" type="text" placeholder="سوال خود درباره کفش، کیف، نوع چرم، زیره یا ست کردن را بنویسید…" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">ارسال</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- GUIDE VIEW -->
+    <section id="view-guide" class="view">
+      <div class="sub-tabs">
+        <button class="tab-btn active" onclick="renderGuide('leathers', this)">انواع چرم طبیعی</button>
+        <button class="tab-btn" onclick="renderGuide('soles', this)">انواع زیره کفش</button>
+        <button class="tab-btn" onclick="renderGuide('styling', this)">اصول ست کردن</button>
+        <button class="tab-btn" onclick="renderGuide('faq', this)">پاسخ‌های آماده</button>
+      </div>
+      <div id="guide-grid" class="grid"></div>
+    </section>
+
+    <!-- VERDICT VIEW -->
+    <section id="view-verdict" class="view">
+      <div class="wizard-box" style="margin-bottom: 18px;">
+        <h2 style="color: var(--primary-dark);">ساخت جمع‌بندی نهایی خرید شخصی</h2>
+        <p style="font-size: 13.5px; color: var(--ink-muted);">نیازهای خود را انتخاب کنید تا دقیق‌ترین نسخه پیشنهادی شامل نوع چرم، زیره، رنگ و ست لباس، نگهداری و چک‌لیست فروشگاه آماده شود.</p>
+
+        <div class="field-group">
+          <label>۱. قصد خرید چه محصولی دارید؟</label>
+          <div class="option-group" data-field="product">
+            <button type="button" class="option-pill selected" onclick="selectOption(this)">ست کفش و کیف چرم</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">کفش چرم طبیعی</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">کیف چرم طبیعی</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">نیم‌بوت و بوت چرم</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>۲. استایل پوشش اصلی شما؟</label>
+          <div class="option-group" data-field="style">
+            <button type="button" class="option-pill selected" onclick="selectOption(this)">رسمی و اداری</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">نیمه‌رسمی (اسمارت‌کژوال)</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">روزمره و راحت</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">مجلسی و خاص</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>۳. فصل و شرایط آب‌وهوایی؟</label>
+          <div class="option-group" data-field="season">
+            <button type="button" class="option-pill selected" onclick="selectOption(this)">چهارفصل و باران سبک</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">بهار و تابستان</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">پاییز و زمستان بارانی</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>۴. اولویت اصلی خرید شما؟</label>
+          <div class="option-group" data-field="priority">
+            <button type="button" class="option-pill selected" onclick="selectOption(this)">تعادل دوام بالا و راحتی</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">حداکثر راحتی و پیاده‌روی طولانی</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">ظاهر لوکس و کاملاً رسمی</button>
+            <button type="button" class="option-pill" onclick="selectOption(this)">مقاومت در برابر خط‌وخش</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>۵. توضیحات تکمیلی (اختیاری)</label>
+          <textarea id="wizard-notes" rows="2" placeholder="مثلاً: رنگ کت‌وشلوارم سرمه‌ای است، پنجه‌ام کمی پهن است، لپ‌تاپ ۱۵ اینچی حمل می‌کنم…"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="buildVerdict()">تولید جمع‌بندی نهایی خرید</button>
+      </div>
+
+      <div id="verdict-output" class="verdict-box" style="display: none;"></div>
+    </section>
+  </main>
+
+  <div id="api-modal" class="modal-backdrop" onclick="if(event.target===this) closeApiModal()">
+    <div class="modal">
+      <h3 style="color: var(--primary-dark);">اتصال اختیاری به Gemini API (نسخه وب)</h3>
+      <p style="font-size: 13px; color: var(--ink-muted);">نسخه وب به‌صورت پیش‌فرض با موتور مشاوره داخلی چرم‌یار کار می‌کند. اگر می‌خواهید پاسخ‌های آزاد با مدل Gemini در مرورگر تولید شود، کلید API خود را اینجا (صرفاً در حافظه مرورگر شما) ذخیره کنید.</p>
+      <input id="gemini-key-input" type="password" placeholder="کلید Gemini API (اختیاری)" />
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button class="btn btn-outline" onclick="clearApiKey()">پاک کردن کلید</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUICK_PROMPTS = [
+      "کفش چرم اداری راحت برای ۸ ساعت کار چه مدلی باشد؟",
+      "تفاوت زیره چرم طبیعی، TPU، PU و ویبرام چیست؟",
+      "فرق چرم فول‌گرین، فلوتر، هورس و نوبوک چیست؟",
+      "با کت سرمه‌ای چه رنگ کفش، کیف و کمربندی ست کنم؟",
+      "چطور در فروشگاه چرم طبیعی اصل را تشخیص دهم؟",
+      "بهترین کیف چرم برای حمل لپ‌تاپ و استفاده روزمره؟",
+      "نگهداری و واکس زدن کفش چرم در روزهای بارانی چطور است؟"
+    ];
+
+    const GUIDE_DATA = {
+      leathers: [
+        { title: "چرم تمام‌دانه گاوی (فول‌گرین)", badge: "FULL-GRAIN", desc: "اصیل‌ترین لایه چرم طبیعی با بالاترین دوام و تنفس‌پذیری که با گذشت زمان پتینه زیباتری می‌گیرد.", meta: "کاربرد: کفش رسمی آکسفورد و دربی، کیف دیپلمات، کمربند کلاسیک" },
+        { title: "چرم فلوتر / میلینگ", badge: "FLOATER", desc: "بافت دانه‌دار طبیعی، بسیار نرم از روز اول و مقاوم در برابر خط‌وخراش‌های روزمره.", meta: "کاربرد: کیف دوشی روزمره، کوله چرم، کفش لوفر و کژوال راحت" },
+        { title: "چرم هورس (کریزی هورس)", badge: "CRAZY HORSE", desc: "پرداخت مومی و روغنی با ظاهر کلاسیک وینتیج؛ مقاوم به پاشش آب و ترمیم‌پذیر با گرمای دست.", meta: "کاربرد: نیم‌بوت، کیف مسنجر، کفش پاییزه و دانشجویی" },
+        { title: "چرم نوبوک و جیر طبیعی", badge: "NUBUCK / SUEDE", desc: "سطح مخملی و مات فوق‌العاده شیک؛ نوبوک ضخیم‌تر و مناسب پاییز، جیر سبک‌تر و ایده‌آل برای لوفر بهاره.", meta: "نکته: حتماً با اسپری ضدآب و برس کرپ مراقبت شود" }
+      ],
+      soles: [
+        { title: "زیره TPU", badge: "چهارفصل", desc: "ضدلغزش، منعطف، مقاوم در برابر سایش و بهترین انتخاب متعادل برای استفاده روزمره اداری.", meta: "مقاومت در باران: عالی | راحتی: بسیار خوب" },
+        { title: "زیره چرم طبیعی", badge: "لوکس رسمی", desc: "تنفس کامل کف پا و ظرافت بی‌نظیر برای مجالس رسمی. برای استفاده شهری بهتر است نیم‌زیره محافظ بخورد.", meta: "مقاومت در باران: ضعیف | کاربرد: رسمی و سرپوشیده" },
+        { title: "زیره PU (پلی‌یورتان)", badge: "طبی و سبک", desc: "فوق‌العاده سبک و ضربه‌گیر؛ ایده‌آل برای کسانی که ساعات طولانی سر پا هستند یا زانودرد دارند.", meta: "راحتی: عالی | کاربرد: اداری روزمره و پیاده‌روی" },
+        { title: "زیره ویبرام و لاستیک", badge: "باران و برف", desc: "چسبندگی و دوام فوق‌العاده در سرما، باران و سطوح خیس. استاندارد طلایی بوت‌های چرم.", meta: "مقاومت در باران و برف: بی‌نظیر" }
+      ],
+      styling: [
+        { title: "ست رسمی و کت‌وشلوار", badge: "رسمی", desc: "رنگ کفش، کمربند و بند ساعت هم‌خانواده باشند. کیف اداری هم‌رنگ یا یک پرده تیره‌تر از کفش انتخاب شود.", meta: "کت سرمه‌ای ← عسلی یا قهوه‌ای تیره | کت ذغالی ← مشکی" },
+        { title: "ست اسمارت‌کژوال", badge: "نیمه‌رسمی", desc: "دربی یا لوفر چرم فلوتر/جیر همراه با جین تیره یا کتان کرم و کیف دوشی هورس.", meta: "جین تیره ← عسلی و شتری | کتان کرم ← قهوه‌ای شکلاتی" },
+        { title: "آیا کیف و کفش باید یک رنگ باشند؟", badge: "قانون مدرن", desc: "نیازی به تطابق ۱۰۰٪ نیست؛ هماهنگی گرمی/سردی رنگ و سطح رسمیت چرم استایل را طبیعی‌تر و شیک‌تر می‌کند.", meta: "ترکیب برنده: عسلی + قهوه‌ای فندقی | مشکی + زرشکی تیره" },
+        { title: "هماهنگی یراق‌آلات", badge: "جزئیات", desc: "سگک کمربند، قفل کیف و قاب ساعت را هماهنگ نگه دارید؛ یراق برنجی با قهوه‌ای و نقره‌ای با مشکی.", meta: "چرم عسلی ← برنجی مات | چرم مشکی ← نقره‌ای/نیکل" }
+      ],
+      faq: [
+        { title: "تشخیص چرم طبیعی اصل در فروشگاه", badge: "اصالت", desc: "بافت چرم طبیعی نامنظم است، لبه برش آن الیافی است نه لایه‌لایه پلاستیکی، با فشار انگشت چروک ریز می‌گیرد و بوی طبیعی دارد. هرگز تست فندک نگیرید!", meta: "نکته: داخل کفش حتماً آستر چرم بزی یا گوساله باشد." },
+        { title: "سایزگیری صحیح کفش چرم", badge: "سایز", desc: "چرم از عرض حدود نیم سایز جا باز می‌کند اما از طول هرگز! عصرها پرو کنید و ۵ تا ۸ میلی‌متر فضای آزاد جلوی انگشت بزرگ داشته باشید.", meta: "برای پنجه پهن مدل دربی (Derby) از آکسفورد راحت‌تر است." },
+        { title: "اگر کفش یا کیف چرم خیس شد؟", badge: "نگهداری", desc: "هرگز کنار بخاری یا سشوار خشک نکنید. رطوبت را با دستمال نخی بگیرید، داخل آن کاغذ بدون جوهر بگذارید تا در دمای اتاق خشک شود و بعد کرم چرم بزنید.", meta: "استفاده از قالب چوبی چروک پنجه را به حداقل می‌رساند." },
+        { title: "دوخت گودیر ولت در برابر بلیک", badge: "ساختار", desc: "گودیر ولت ضدآب‌تر، بسیار بادوام و قابل تعویض زیره است؛ بلیک ظریف‌تر، سبک‌تر و از روز اول منعطف‌تر است.", meta: "برای باران: گودیر ولت | برای مجالس و نرمی: بلیک" }
+      ]
+    };
+
+    let chatHistory = [];
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('header .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function switchTabById(name) {
+      const idx = name === 'chat' ? 0 : name === 'guide' ? 1 : 2;
+      const btn = document.querySelectorAll('header .tab-btn')[idx];
+      switchTab(name, btn);
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'bubble ' + (role === 'user' ? 'user' : 'bot');
+      if (role !== 'user') {
+        const author = document.createElement('div');
+        author.className = 'bubble-author';
+        author.textContent = 'استاد چرم‌یار';
+        div.appendChild(author);
+      }
+      const body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(body);
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return body;
+    }
+
+    function initChat() {
+      document.getElementById('chat-messages').innerHTML = '';
+      chatHistory = [];
+      appendMessage('bot', 'سلام و خوش آمدید به چرم‌یار!\n\nمن مشاور تخصصی خرید کفش و کیف چرم طبیعی شما هستم. هر سوالی درباره جنس چرم، زیره کفش، نحوه ست کردن، انتخاب سایز، تشخیص اصل بودن یا نگهداری دارید بپرسید تا هیچ ابهامی برایتان نماند.');
+      const chipsEl = document.getElementById('quick-chips');
+      chipsEl.innerHTML = '';
+      QUICK_PROMPTS.forEach(q => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = q;
+        b.onclick = () => sendChatMessage(q);
+        chipsEl.appendChild(b);
+      });
+    }
+
+    function resetChat() { initChat(); }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendChatMessage(text);
+    }
+
+    async function sendChatMessage(text) {
+      appendMessage('user', text);
+      chatHistory.push({ role: 'user', text });
+      const botBody = appendMessage('bot', 'در حال بررسی و نگارش پاسخ تخصصی…');
+
+      const apiKey = localStorage.getItem('charmyar_gemini_key');
+      if (apiKey) {
+        try {
+          const reply = await askGeminiBrowser(apiKey, text);
+          botBody.textContent = reply;
+          chatHistory.push({ role: 'model', text: reply });
+          return;
+        } catch (err) {
+          botBody.textContent = 'خطا در ارتباط با Gemini API (' + err.message + '). پاسخ از موتور تخصصی داخلی چرم‌یار:\n\n' + generateExpertLocalReply(text);
+          return;
+        }
+      }
+
+      setTimeout(() => {
+        const reply = generateExpertLocalReply(text);
+        botBody.textContent = reply;
+        chatHistory.push({ role: 'model', text: reply });
+        document.getElementById('chat-messages').scrollTop = 999999;
+      }, 320);
+    }
+
+    async function askGeminiBrowser(apiKey, userMessage) {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+      const systemText = 'شما استاد چرم‌یار، مشاور خبره خرید کفش و کیف چرم طبیعی به زبان فارسی هستید. پاسخ دقیق، کاربردی و ساختارمند درباره جنس چرم، زیره کفش، ست کردن، کاربرد و نگهداری بدهید و در انتها پیشنهاد دهید برای جمع‌بندی نهایی به تب جمع‌بندی خرید بروند.';
+      const contents = chatHistory.map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!out) throw new Error('پاسخ خالی دریافت شد');
+      return out;
+    }
+
+    function generateExpertLocalReply(q) {
+      if (q.includes('زیره') || q.includes('باران') || q.includes('زمستان') || q.includes('لغز')) {
+        return 'راهنمای تخصصی انتخاب زیره کفش چرم:\n• زیره TPU: بهترین گزینه همه‌کاره و چهارفصل؛ ضدلغزش، بادوام و مناسب پیاده‌روی اداری.\n• زیره PU: فوق‌العاده سبک و طبی؛ ایده‌آل برای ایستادن طولانی و جلوگیری از کمردرد.\n• زیره ویبرام / لاستیک فشرده: بی‌نظیر برای پاییز و زمستان بارانی و برفی.\n• زیره چرم طبیعی: بسیار شیک و تنفس‌پذیر برای مجالس رسمی؛ برای استفاده شهری پیشنهاد می‌شود نیم‌زیره لاستیکی محافظ روی آن نصب شود.\n\nبرای نسخه شخصی‌سازی‌شده، می‌توانید وارد بخش «جمع‌بندی نهایی خرید» شوید.';
+      }
+      if (q.includes('ست') || q.includes('کت') || q.includes('رنگ') || q.includes('لباس') || q.includes('شلوار')) {
+        return 'قواعد طلایی ست کردن کیف، کفش و لباس چرم:\n• کت سرمه‌ای: شیک‌ترین ست با کفش و کمربند عسلی تیره، قهوه‌ای شکلاتی یا زرشکی تیره.\n• کت ذغالی یا مشکی: کفش و کمربند مشکی با یراق نقره‌ای/نیکل.\n• جین تیره و کتان کرم: کفش دربی یا لوفر چرم فلوتر/هورس به رنگ عسلی یا شتری همراه با کیف دوشی قهوه‌ای.\n• هماهنگی کیف و کفش: لازم نیست دقیقاً یک رنگ باشند؛ کافی است هر دو در یک خانواده گرمی رنگ باشند (مثلاً کفش عسلی با کیف قهوه‌ای فندقی).';
+      }
+      if (q.includes('کیف') || q.includes('لپ‌تاپ') || q.includes('اداری') || q.includes('دوشی')) {
+        return 'راهنمای تخصصی خرید کیف چرم طبیعی:\n• جنس چرم: برای کیف اداری ایستاده، چرم گاوی فول‌گرین یا سافیا نو؛ برای کیف روزمره و دوشی، چرم فلوتر (ضدخش و نرم) یا چرم هورس (استایل کژوال).\n• جزئیات حیاتی: بند دوشی دولایه، زیپ فلزی روان (ترجیحاً YKK)، یراق‌آلات سنگین و آستر کتان ضخیم یا اشبالت طبیعی.\n• برای لپ‌تاپ: حتماً محفظه ضربه‌گیر مجزا و پایه فلزی کف کیف داشته باشد تا کف چرم ساییده نشود.';
+      }
+      if (q.includes('فول') || q.includes('فلوتر') || q.includes('هورس') || q.includes('نوبوک') || q.includes('جیر') || q.includes('جنس')) {
+        return 'مقایسه سریع انواع چرم طبیعی:\n• فول‌گرین گاوی: بالاترین دوام (۵ تا ۱۰ سال)، رسمی و اصیل، با زمان پتینه می‌گیرد.\n• فلوتر (میلینگ): نرم از روز اول، دانه‌دار و بسیار مقاوم در برابر خط‌وخراش.\n• هورس (کریزی هورس): ظاهر وینتیج و مومی؛ خط‌های سطحی با دست کشیدن محو می‌شوند.\n• نوبوک و جیر: مخملی و بسیار شیک؛ نیاز به اسپری ضدآب و برس مخصوص دارند.\n• آستر بزی/گوساله: برای داخل کفش حیاتی است تا پا عرق نکند و بو نگیرد.';
+      }
+      if (q.includes('تشخیص') || q.includes('اصل') || q.includes('مصنوعی')) {
+        return 'چک‌لیست تشخیص چرم طبیعی اصل در فروشگاه:\n۱. بافت سطحی نامنظم و منافذ طبیعی (تکرار ماشینی ندارد).\n۲. لبه برش پرزدار و الیافی است، نه پلاستیکی با آستر پارچه‌ای.\n۳. با فشار انگشت چروک‌های ریز ایجاد شده و سریع به حالت اول برمی‌گردد.\n۴. بوی گرم و طبیعی چرم دارد و هنگام پوشیدن سریع با دمای بدن هماهنگ می‌شود.\n۵. هرگز تست فندک انجام ندهید چون به لایه رنگ چرم طبیعی هم آسیب می‌زند.';
+      }
+      if (q.includes('واکس') || q.includes('نگهداری') || q.includes('مراقبت') || q.includes('تمیز')) {
+        return 'روتین طلایی نگهداری از چرم طبیعی:\n• پس از هر بار استفاده گردوغبار را با برس موی اسب یا دستمال نرم پاک کنید.\n• ماهی یک بار از کرم تغذیه‌کننده چرم یا واکس طبیعی بدون سیلیکون استفاده کنید.\n• برای چرم نوبوک و جیر فقط اسپری ضدآب و برس کرپ بزنید.\n• کفش خیس را هرگز کنار بخاری نگذارید؛ داخل آن قالب چوبی یا کاغذ قرار دهید تا در دمای اتاق خشک شود.';
+      }
+      return 'پیشنهاد جامع استاد چرم‌یار برای خرید شخصی شما:\n• برای بهترین انتخاب کفش چرم: رویه چرم گاوی فول‌گرین یا فلوتر، آستر داخلی چرم بزی (ضدتعریق) و زیره TPU (برای استفاده چهارفصل) یا PU (برای پیاده‌روی طولانی) انتخاب کنید.\n• برای کیف چرم: چرم فلوتر کمترین خط‌وخراش را نشان می‌دهد و یراق برنجی یا استیل سنگین دوام کیف را تضمین می‌کند.\n• برای ست کردن: رنگ قهوه‌ای شکلاتی یا عسلی تیره بیشترین هماهنگی را با لباس‌های رسمی و کژوال دارد.\n\nاگر می‌خواهید دقیق‌تر راهنماییتان کنم، بگویید سبک پوشش، فصل استفاده و محصول مدنظرتان (کفش یا کیف) چیست یا همین حالا به تب «جمع‌بندی نهایی خرید» بروید.';
+    }
+
+    function renderGuide(category, btn) {
+      document.querySelectorAll('#view-guide .sub-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const grid = document.getElementById('guide-grid');
+      grid.innerHTML = '';
+      GUIDE_DATA[category].forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-top">
+            <h3>${item.title}</h3>
+            <span class="badge">${item.badge}</span>
+          </div>
+          <p>${item.desc}</p>
+          <div class="meta">${item.meta}</div>
+          <button class="btn btn-outline" style="margin-top:auto;" onclick="askFromGuide('${item.title.replace(/'/g, '')}')">پرسش تکمیلی در چت هوشمند</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function askFromGuide(topic) {
+      switchTabById('chat');
+      sendChatMessage('درباره «' + topic + '» بیشتر راهنماییم کن که برای خرید شخصی من مناسب است یا نه؟');
+    }
+
+    function selectOption(btn) {
+      btn.parentElement.querySelectorAll('.option-pill').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function getSelected(field) {
+      const el = document.querySelector(`.option-group[data-field="${field}"] .option-pill.selected`);
+      return el ? el.textContent : '';
+    }
+
+    function buildVerdict() {
+      const product = getSelected('product');
+      const style = getSelected('style');
+      const season = getSelected('season');
+      const priority = getSelected('priority');
+      const notes = document.getElementById('wizard-notes').value.trim();
+
+      let leather = 'چرم گاوی تمام‌دانه (فول‌گرین) با آستر چرم بزی';
+      let leatherWhy = 'بالاترین دوام، تنفس‌پذیری طبیعی و ظاهر اصیل برای استفاده مداوم.';
+      if (priority.includes('خط‌وخش') || style.includes('روزمره')) {
+        leather = 'چرم گاوی فلوتر (میلینگ طبیعی)';
+        leatherWhy = 'از روز اول نرم است، چروک عمیق نمی‌افتد و خط‌وخراش روزمره را پنهان می‌کند.';
+      } else if (season.includes('پاییز') && !style.includes('رسمی')) {
+        leather = 'چرم هورس (کریزی هورس) مومی یا فول‌گرین ضخیم';
+        leatherWhy = 'مقاومت طبیعی بالا در برابر پاشش باران و استایل پاییزه/زمستانه بسیار جذاب.';
+      }
+
+      let sole = 'زیره TPU انعطاف‌پذیر و ضدلغزش';
+      let soleWhy = 'بهترین تعادل بین زیبایی، مقاومت به سایش و ایمنی در پیاده‌روی شهری.';
+      if (season.includes('زمستان')) {
+        sole = 'زیره ویبرام یا لاستیک فشرده آج‌دار';
+        soleWhy = 'بیشترین چسبندگی و عایق سرما در روزهای بارانی و برفی.';
+      } else if (priority.includes('حداکثر راحتی')) {
+        sole = 'زیره PU طبی فوق‌سبک با کفی چرم طبی';
+        soleWhy = 'جذب ضربه عالی و کاهش فشار روی کمر و زانو در ساعات طولانی.';
+      } else if (style.includes('مجلسی')) {
+        sole = 'زیره نیولایت رسمی یا زیره چرم طبیعی با نیم‌زیره محافظ';
+        soleWhy = 'ظرافت و باریکی رسمی همراه با ایمنی بیشتر در برابر لغزش.';
+      }
+
+      const styling = style.includes('رسمی')
+        ? 'رنگ قهوه‌ای شکلاتی تیره یا مشکی مات را انتخاب کنید. کمربند و بند ساعت را هم‌خانواده با کفش و کیف را هم‌رنگ یا یک درجه تیره‌تر ببندید.'
+        : 'رنگ عسلی تیره، شتری یا قهوه‌ای فندقی بیشترین ست شدن را با شلوار جین، کتان و استایل‌های روزمره دارد. یراق‌آلات برنجی مات جلوه کار را دوچندان می‌کند.';
+
+      const out = document.getElementById('verdict-output');
+      out.style.display = 'flex';
+      out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <span class="badge">${product} • ${style}</span>
+            <h2 style="color:var(--primary-dark);margin-top:6px;">نسخه نهایی خرید چرم طبیعی شما</h2>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;">
+            <button class="btn btn-outline" onclick="copyVerdict()">کپی متن</button>
+            <button class="btn btn-primary" onclick="window.print()">چاپ / ذخیره PDF</button>
+          </div>
+        </div>
+        ${notes ? `<p style="font-size:13.5px;color:var(--ink-muted);">نکته ثبت‌شده شما: ${notes}</p>` : ''}
+        <div class="verdict-grid">
+          <div class="verdict-item"><h4>جنس چرم پیشنهادی</h4><p><strong>${leather}</strong><br/>${leatherWhy}</p></div>
+          <div class="verdict-item"><h4>زیره کفش پیشنهادی</h4><p><strong>${sole}</strong><br/>${soleWhy}</p></div>
+          <div class="verdict-item"><h4>راهنمای رنگ و ست کردن</h4><p>${styling}</p></div>
+          <div class="verdict-item"><h4>نگهداری و افزایش عمر</h4><p>پس از هر بار استفاده گردوغبار را پاک کنید، ماهانه با کرم چرم بدون سیلیکون تغذیه کنید و برای کفش از قالب چوبی استفاده نمایید.</p></div>
+        </div>
+        <div class="checklist">
+          <h4 style="color:#462a03;">چک‌لیست نهایی در فروشگاه قبل از پرداخت</h4>
+          <ul>
+            <li>آستر داخلی کفش حتماً چرم طبیعی (بزی یا گوساله) باشد تا پا بو نگیرد.</li>
+            <li>در بخش پنجه کفش ۵ تا ۸ میلی‌متر فضای آزاد جلوی انگشت بزرگ وجود داشته باشد.</li>
+            <li>لبه برش چرم کیف یا کفش طبیعی و الیافی باشد و دوخت‌ها منظم و محکم باشند.</li>
+            <li>در خرید کیف، زیپ فلزی روان و بند دوشی تقویت‌شده را بررسی کنید.</li>
+            <li>ساختار اتصال زیره و رویه (دوخت یا پرس استاندارد) را در لبه‌ها چک کنید.</li>
+          </ul>
+        </div>
+      `;
+      out.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyVerdict() {
+      const text = document.getElementById('verdict-output').innerText;
+      navigator.clipboard.writeText(text).then(() => alert('جمع‌بندی خرید با موفقیت کپی شد.'));
+    }
+
+    function openApiModal() {
+      document.getElementById('gemini-key-input').value = localStorage.getItem('charmyar_gemini_key') || '';
+      document.getElementById('api-modal').classList.add('open');
+    }
+    function closeApiModal() { document.getElementById('api-modal').classList.remove('open'); }
+    function saveApiKey() {
+      const val = document.getElementById('gemini-key-input').value.trim();
+      if (val) localStorage.setItem('charmyar_gemini_key', val);
+      closeApiModal();
+    }
+    function clearApiKey() {
+      localStorage.removeItem('charmyar_gemini_key');
+      document.getElementById('gemini-key-input').value = '';
+      closeApiModal();
+    }
+
+    initChat();
+    renderGuide('leathers', document.querySelector('#view-guide .sub-tabs .tab-btn'));
+  </script>
+</body>
+</html>
