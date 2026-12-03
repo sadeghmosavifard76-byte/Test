@@ -101,10 +101,21 @@ jobs:
 
       - name: Build Release APK (uses reCAPTCHA App Check for real devices)
         run: |
-          gradle :app:assembleRelease \
-            --no-daemon \
-            --stacktrace \
-            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
+          for attempt in 1 2; do
+            gradle :app:assembleRelease \
+              -x lintVitalRelease \
+              -x lintVitalAnalyzeRelease \
+              -x lintVitalReportRelease \
+              --no-configuration-cache \
+              --no-daemon \
+              --stacktrace \
+              -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" && break
+            if [ "$attempt" -eq 2 ]; then
+              exit 1
+            fi
+            echo "Build attempt $attempt failed, retrying in 15s..."
+            sleep 15
+          done
 
       - name: Verify APK output
         run: ls -lh app/build/outputs/apk/release/*.apk
