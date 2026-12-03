@@ -5,6 +5,7 @@ on:
     branches: [ main, master ]
     paths:
       - 'web/**'
+      - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,8 @@ jobs:
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload web directory artifact
         uses: actions/upload-pages-artifact@v3
